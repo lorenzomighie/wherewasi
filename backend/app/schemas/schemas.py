@@ -66,7 +66,8 @@ class RatingResponse(RatingBase):
     user_id: int
     media_id: int
     created_at: datetime
-    
+
+    # "Caro framework, quando ricevi un oggetto che non è un dizionario standard, ma è un modello di un ORM (come SQLAlchemy), non andare in panico. Cerca di leggere i dati all'interno dei suoi attributi."
     class Config:
         from_attributes = True
 

@@ -36,6 +36,8 @@ async def root():
 async def health_check():
     return {"status": "healthy"}
 
+# TODO /health/db
+
 if __name__ == "__main__":
     uvicorn.run(
         "main:app",
