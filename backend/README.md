@@ -18,3 +18,28 @@ app/
 │
 └── services/        # 🧠 IL CUORE: Qui scriveremo la logica di business
                      # es. recensioni.py, utenti.py, serie_tv.py
+
+
+
+
+POST /users
+       │
+       ▼
+ UserCreate          ← Pydantic
+       │
+       ▼
+ UserService         ← business logic
+       │
+       ▼
+ User                ← SQLAlchemy
+       │
+       ▼
+ PostgreSQL
+       │
+       ▼
+ UserResponse        ← Pydantic
+       │
+       ▼
+ JSON
+
+ # swagger http://localhost:8000/docs

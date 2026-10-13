@@ -19,21 +19,18 @@ class User(Base):
 
 class Media(Base):
     __tablename__ = "media"
-    
+
     id = Column(Integer, primary_key=True, index=True)
-    tmdb_id = Column(Integer, unique=True, index=True, nullable=False)
-    media_type = Column(String(20), nullable=False)  # 'movie' or 'tv'
+
+    source = Column(String(50), nullable=False)
+    external_id = Column(String(100), nullable=False)
+    media_type = Column(String(50), nullable=False)
+
     title = Column(String(255), nullable=False)
     original_title = Column(String(255))
     overview = Column(Text)
-    poster_path = Column(String(255))
-    backdrop_path = Column(String(255))
-    release_date = Column(String(20))  # Store as string for flexibility
-    genres = Column(Text)  # JSON stored as text
-    vote_average = Column(Integer)  # TMDB rating * 10
-    vote_count = Column(Integer)
-    runtime = Column(Integer)  # In minutes
-    status = Column(String(50))
+    poster_path = Column(String(255))  # percorso immagine
+
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

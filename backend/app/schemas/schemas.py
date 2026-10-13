@@ -8,6 +8,7 @@ class UserBase(BaseModel):
     email: EmailStr
     full_name: Optional[str] = None
 
+# post su user
 class UserCreate(UserBase):
     password: str
 
@@ -17,36 +18,32 @@ class UserUpdate(BaseModel):
     full_name: Optional[str] = None
     is_active: Optional[bool] = None
 
+# get su user
 class UserResponse(UserBase):
     id: int
     is_active: bool
     created_at: datetime
     
-    class Config:
+    class Config: # TODO: capire
         from_attributes = True
 
 # Media schemas
 class MediaBase(BaseModel):
-    tmdb_id: int
     media_type: str
     title: str
     original_title: Optional[str] = None
     overview: Optional[str] = None
+    poster_path: Optional[str] = None
+
 
 class MediaCreate(MediaBase):
     pass
 
 class MediaResponse(MediaBase):
     id: int
-    poster_path: Optional[str] = None
-    backdrop_path: Optional[str] = None
-    release_date: Optional[str] = None
-    genres: Optional[str] = None
-    vote_average: Optional[int] = None
-    vote_count: Optional[int] = None
-    runtime: Optional[int] = None
-    status: Optional[str] = None
+    source: Optional[str] = None
     created_at: datetime
+    updated_at: datetime
     
     class Config:
         from_attributes = True
