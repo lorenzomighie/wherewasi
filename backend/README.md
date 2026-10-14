@@ -43,3 +43,38 @@ POST /users
  JSON
 
  # swagger http://localhost:8000/docs
+
+
+
+ models.py
+   │
+   │ Base.metadata
+   ▼
+Alembic
+   │
+   │ confronta
+   ▼
+PostgreSQL
+
+
+
+alembic revision --autogenerate -m "initial schema"
+
+Alembic:
+
+importa i tuoi modelli;
+legge Base.metadata;
+si connette al PostgreSQL;
+legge lo schema attuale del DB;
+confronta DB reale vs modelli SQLAlchemy;
+genera un file Python nella cartella:
+
+
+alembic/
+└── versions/
+    └── a123456789_initial_schema.py
+
+
+alembic upgrade head
+
+per applicare la modifica

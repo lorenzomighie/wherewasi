@@ -24,9 +24,9 @@ app.add_middleware(
 # Include API router
 app.include_router(api_router, prefix="/api/v1")
 
-@app.on_event("startup")  # Create database tables on startup TODO: soluzione temporanea, po si passa a Alembic
-async def startup_event():
-    await create_tables()
+# @app.on_event("startup")  # Create database tables on startup TODO: soluzione temporanea, po si passa a Alembic
+# async def startup_event():
+#     await create_tables()
 
 @app.get("/")
 async def root():

@@ -3,7 +3,7 @@ from typing import List, Optional
 import os
 
 class Settings(BaseSettings):
-    # Database
+    # Database, variabile sovrascrotta da env container (pydantic-settings)
     DATABASE_URL: str = "postgresql+asyncpg://myuser:mypassword@localhost:5432/mediadb"
     
     # TMDB API

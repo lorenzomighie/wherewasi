@@ -1,0 +1,23 @@
+services:
+  alembic:
+    build:
+      context: ../../backend
+      dockerfile: Containerfile
+    volumes:
+      - ../../backend:/app  # non è readonly
+    working_dir: /app
+    networks:
+      - media-network
+    environment:
+      DATABASE_URL: postgresql+asyncpg://myuser:mypassword@postgres:5432/mediadb
+    # depends_on:
+    #  - postgres
+
+
+networks:
+  media-network:
+    name: infra_media-network
+    external: true
+# podman compose run --rm alembic alembic current
+# podman compose run --rm alembic alembic revision --autogenerate -m "descrizione modifica"
+# podman compose run --rm alembic alembic upgrade head
