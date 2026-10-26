@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.api.v1.api import api_router
-from app.db.base import create_tables
+# from app.db.base import create_tables
 import uvicorn
 
 app = FastAPI(

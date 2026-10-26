@@ -34,47 +34,47 @@ class Media(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-class UserRating(Base):
-    __tablename__ = "user_ratings"
+# class UserRating(Base):
+#     __tablename__ = "user_ratings"
     
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    media_id = Column(Integer, ForeignKey("media.id"), nullable=False)
-    rating = Column(Float, nullable=False)  # 0.0 to 10.0
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+#     id = Column(Integer, primary_key=True, index=True)
+#     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+#     media_id = Column(Integer, ForeignKey("media.id"), nullable=False)
+#     rating = Column(Float, nullable=False)  # 0.0 to 10.0
+#     created_at = Column(DateTime, default=datetime.utcnow)
+#     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-    # Relationships
-    user = relationship("User")
-    media = relationship("Media")
+#     # Relationships
+#     user = relationship("User")
+#     media = relationship("Media")
 
-class UserAnnotation(Base):
-    __tablename__ = "user_annotations"
+# class UserAnnotation(Base):
+#     __tablename__ = "user_annotations"
     
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    media_id = Column(Integer, ForeignKey("media.id"), nullable=False)
-    title = Column(String(255))
-    content = Column(Text, nullable=False)
-    is_public = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+#     id = Column(Integer, primary_key=True, index=True)
+#     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+#     media_id = Column(Integer, ForeignKey("media.id"), nullable=False)
+#     title = Column(String(255))
+#     content = Column(Text, nullable=False)
+#     is_public = Column(Boolean, default=False)
+#     created_at = Column(DateTime, default=datetime.utcnow)
+#     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-    # Relationships
-    user = relationship("User")
-    media = relationship("Media")
+#     # Relationships
+#     user = relationship("User")
+#     media = relationship("Media")
 
-class Watchlist(Base):
-    __tablename__ = "watchlists"
+# class Watchlist(Base):
+#     __tablename__ = "watchlists"
     
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    media_id = Column(Integer, ForeignKey("media.id"), nullable=False)
-    status = Column(String(50), default="want_to_watch")  # want_to_watch, watching, completed
-    priority = Column(Integer, default=0)  # 0=low, 1=medium, 2=high
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+#     id = Column(Integer, primary_key=True, index=True)
+#     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+#     media_id = Column(Integer, ForeignKey("media.id"), nullable=False)
+#     status = Column(String(50), default="want_to_watch")  # want_to_watch, watching, completed
+#     priority = Column(Integer, default=0)  # 0=low, 1=medium, 2=high
+#     created_at = Column(DateTime, default=datetime.utcnow)
+#     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-    # Relationships
-    user = relationship("User")
-    media = relationship("Media")
+#     # Relationships
+#     user = relationship("User")
+#     media = relationship("Media")

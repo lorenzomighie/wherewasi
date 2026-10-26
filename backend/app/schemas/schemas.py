@@ -28,23 +28,30 @@ class UserResponse(UserBase):
         from_attributes = True
 
 # Media schemas
-class MediaBase(BaseModel):
+# class MediaBase(BaseModel):
+#     media_type: str
+#     title: str
+#     original_title: Optional[str] = None
+#     overview: Optional[str] = None
+#     poster_path: Optional[str] = None
+
+class MediaCreate(BaseModel):
+    source: str
+    external_id: str
+    media_type: str
+
+class MediaResponse(BaseModel):
+    id: int
+    source: str
+    external_id: str
     media_type: str
     title: str
     original_title: Optional[str] = None
     overview: Optional[str] = None
     poster_path: Optional[str] = None
-
-
-class MediaCreate(MediaBase):
-    pass
-
-class MediaResponse(MediaBase):
-    id: int
-    source: Optional[str] = None
     created_at: datetime
     updated_at: datetime
-    
+
     class Config:
         from_attributes = True
 

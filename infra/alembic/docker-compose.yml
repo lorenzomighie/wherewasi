@@ -9,7 +9,7 @@ services:
     networks:
       - media-network
     environment:
-      DATABASE_URL: postgresql+asyncpg://myuser:mypassword@postgres:5432/mediadb
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-myuser}:${POSTGRES_PASSWORD:-mypassword}@postgres:5432/${POSTGRES_DB:-mediadb}
     # depends_on:
     #  - postgres
 
