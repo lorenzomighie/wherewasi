@@ -55,6 +55,22 @@ class MediaResponse(BaseModel):
     class Config:
         from_attributes = True
 
+class MediaSearchResult(BaseModel): # un singolo risultato trovato presso il provider
+    source: str
+    external_id: str
+    media_type: str
+    title: str
+    original_title: str | None = None
+    overview: str | None = None
+    poster_path: str | None = None
+
+
+class MediaSearchResponse(BaseModel):  # intera risposta, con i metadati della paginazione e la lista dei risultati
+    page: int
+    total_pages: int
+    total_results: int
+    results: list[MediaSearchResult]
+
 # Rating schemas
 class RatingBase(BaseModel):
     rating: float
