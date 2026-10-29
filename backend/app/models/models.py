@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Boolean, Text, ForeignKey, Float
+from sqlalchemy import Column, Integer, String, DateTime, Boolean, Text, ForeignKey, Float, UniqueConstraint
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
 from datetime import datetime
@@ -34,19 +34,23 @@ class Media(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-# class UserRating(Base):
-#     __tablename__ = "user_ratings"
+class UserRating(Base):
+    __tablename__ = "user_ratings"
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "media_id", name="uq_user_media_rating"),
+    )
     
-#     id = Column(Integer, primary_key=True, index=True)
-#     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-#     media_id = Column(Integer, ForeignKey("media.id"), nullable=False)
-#     rating = Column(Float, nullable=False)  # 0.0 to 10.0
-#     created_at = Column(DateTime, default=datetime.utcnow)
-#     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    media_id = Column(Integer, ForeignKey("media.id"), nullable=False)
+    rating = Column(Float, nullable=False)  # 0.0 to 10.0
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-#     # Relationships
-#     user = relationship("User")
-#     media = relationship("Media")
+    # Relationships
+    user = relationship("User")
+    media = relationship("Media")
 
 # class UserAnnotation(Base):
 #     __tablename__ = "user_annotations"

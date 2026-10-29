@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List
 from datetime import datetime
 
@@ -73,7 +73,7 @@ class MediaSearchResponse(BaseModel):  # intera risposta, con i metadati della p
 
 # Rating schemas
 class RatingBase(BaseModel):
-    rating: float
+    rating: float = Field(ge=0, le=10)
     
 class RatingCreate(RatingBase):
     media_id: int
