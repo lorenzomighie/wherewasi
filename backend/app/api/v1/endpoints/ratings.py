@@ -42,3 +42,21 @@ async def get_user_ratings(
         )
         
     return ratings
+
+
+@router.get("/user/{rating_id}", response_model=RatingResponse)
+async def get_rating_by_id(
+    rating_id: int,
+    db: AsyncSession = Depends(get_db)
+):
+    """Get a specific rating by ID"""
+    rating = await RatingService.get_rating_by_id(db, rating_id)
+    
+    # Un po' di logica legata solo al web: se non trovo nulla, posso decidere di dare un 404
+    if rating is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, 
+            detail="Nessuna recensione trovata con questo ID"
+        )
+        
+    return rating

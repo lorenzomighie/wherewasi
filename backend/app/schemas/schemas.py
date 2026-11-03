@@ -1,6 +1,8 @@
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List
 from datetime import datetime
+from enum import Enum
+
 
 # User schemas
 class UserBase(BaseModel):
@@ -116,23 +118,29 @@ class AnnotationResponse(AnnotationBase):
         from_attributes = True
 
 # Watchlist schemas
+class WatchlistStatus(str, Enum):
+    WANT_TO_WATCH = "want_to_watch"
+    WATCHING = "watching"
+    COMPLETED = "completed"
+    DROPPED = "dropped"
+
 class WatchlistBase(BaseModel):
-    status: str = "want_to_watch"
-    priority: int = 0
+    status: WatchlistStatus = WatchlistStatus.WANT_TO_WATCH
+    priority: int = Field(default=0, ge=0, le=3)
 
 class WatchlistCreate(WatchlistBase):
     media_id: int
 
 class WatchlistUpdate(BaseModel):
-    status: Optional[str] = None
-    priority: Optional[int] = None
+    status: Optional[WatchlistStatus] = None
+    priority: Optional[int] = Field(default=None, ge=0, le=3)
 
 class WatchlistResponse(WatchlistBase):
     id: int
     user_id: int
     media_id: int
     created_at: datetime
-    media: Optional[MediaResponse] = None
+    media: Optional[MediaResponse] = None  # implica diusare selectinload per caricare la relazione media
     
     class Config:
         from_attributes = True

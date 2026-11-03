@@ -19,5 +19,5 @@ networks:
     name: infra_media-network
     external: true
 # podman compose run --rm alembic alembic current
-# podman compose run --rm alembic alembic revision --autogenerate -m "descrizione modifica"
+# podman compose run --rm alembic alembic revision --autogenerate -m "fix watchlist constraint"
 # podman compose run --rm alembic alembic upgrade head

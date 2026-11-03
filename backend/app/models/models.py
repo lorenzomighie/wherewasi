@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Boolean, Text, ForeignKey, Float, UniqueConstraint
+from sqlalchemy import Column, Integer, String, DateTime, Boolean, Text, ForeignKey, Float, UniqueConstraint, CheckConstraint
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
 from datetime import datetime
@@ -52,6 +52,31 @@ class UserRating(Base):
     user = relationship("User")
     media = relationship("Media")
 
+
+class WatchlistItem(Base):
+    __tablename__ = "watchlist_items"
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "media_id", name="uq_user_media_watchlist"),
+        CheckConstraint(
+            "status IN ('want_to_watch', 'watching', 'completed', 'dropped')",
+            name="ck_watchlist_status"
+        ),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    media_id = Column(Integer, ForeignKey("media.id"), nullable=False)
+    status = Column(String(50), default="want_to_watch")  # want_to_watch, watching, completed, dropped
+    priority = Column(Integer, default=0)  # 0=low, 1=medium, 2=high, 3=ultrahigh
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Relationships
+    user = relationship("User")
+    media = relationship("Media")
+
+
 # class UserAnnotation(Base):
 #     __tablename__ = "user_annotations"
     
@@ -61,21 +86,6 @@ class UserRating(Base):
 #     title = Column(String(255))
 #     content = Column(Text, nullable=False)
 #     is_public = Column(Boolean, default=False)
-#     created_at = Column(DateTime, default=datetime.utcnow)
-#     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    
-#     # Relationships
-#     user = relationship("User")
-#     media = relationship("Media")
-
-# class Watchlist(Base):
-#     __tablename__ = "watchlists"
-    
-#     id = Column(Integer, primary_key=True, index=True)
-#     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-#     media_id = Column(Integer, ForeignKey("media.id"), nullable=False)
-#     status = Column(String(50), default="want_to_watch")  # want_to_watch, watching, completed
-#     priority = Column(Integer, default=0)  # 0=low, 1=medium, 2=high
 #     created_at = Column(DateTime, default=datetime.utcnow)
 #     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
