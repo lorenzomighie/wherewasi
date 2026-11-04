@@ -7,6 +7,8 @@ from app.services.user_service import UserService
 
 router = APIRouter()
 
+
+# registrazione utente
 @router.post("/", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def create_user(
     user: UserCreate,
@@ -17,10 +19,12 @@ async def create_user(
 
 
 # @router.get("/me", response_model=UserResponse)
-# async def get_current_user():
+# async def get_current_user_info(
+#     current_user: User = Depends(get_current_user) # TODO capire perché modello pydantic
+#     ):
 #     """Get current authenticated user"""
-#     # TODO: Implement authentication and get current user
-#     pass
+#     return current_user
+
 
 @router.get("/{user_id}", response_model=UserResponse)
 async def get_user_by_id(

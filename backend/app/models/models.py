@@ -11,11 +11,33 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String(50), unique=True, index=True, nullable=False)
     email = Column(String(100), unique=True, index=True, nullable=False)
-    hashed_password = Column(String(255), nullable=False)
+    hashed_password = Column(String(255), nullable=True) # nullable=True to support OIDC users without local password
     full_name = Column(String(100))
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    identities = relationship(
+        "UserIdentity",
+        back_populates="user"
+    )
+
+class UserIdentity(Base):
+    __tablename__ = "user_identities"
+
+    __table_args__ = (
+            UniqueConstraint("provider", "provider_user_id", name="uq_provider_provider_user_id"),
+        )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    provider = Column(String(50), nullable=False)  # e.g., "google", "facebook"
+    provider_user_id = Column(String(100), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    # Relationships
+    user = relationship("User", back_populates="identities")
 
 class Media(Base):
     __tablename__ = "media"

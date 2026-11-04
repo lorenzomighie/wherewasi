@@ -29,6 +29,15 @@ class UserResponse(UserBase):
     class Config: # TODO: capire
         from_attributes = True
 
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
 # Media schemas
 # class MediaBase(BaseModel):
 #     media_type: str
@@ -93,29 +102,6 @@ class RatingResponse(RatingBase):
     class Config:
         from_attributes = True
 
-# Annotation schemas
-class AnnotationBase(BaseModel):
-    title: Optional[str] = None
-    content: str
-    is_public: bool = False
-
-class AnnotationCreate(AnnotationBase):
-    media_id: int
-
-class AnnotationUpdate(BaseModel):
-    title: Optional[str] = None
-    content: Optional[str] = None
-    is_public: Optional[bool] = None
-
-class AnnotationResponse(AnnotationBase):
-    id: int
-    user_id: int
-    media_id: int
-    created_at: datetime
-    updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 # Watchlist schemas
 class WatchlistStatus(str, Enum):

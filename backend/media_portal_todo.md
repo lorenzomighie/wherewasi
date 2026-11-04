@@ -1,43 +1,56 @@
 # Media Portal --- TODO
 
-## 1. Funzionalità in corso
+## 1. Autenticazione e autorizzazione-
+TODO: migro db con alembic, vado avanti con jwt, testo login
+Partiamo con jwt token e poi affianchiamo OIDC ?
 
-### Watchlist
+- SHARED STORE OPPURE STICKY SESSION ??? come si fa la prima ?
+-   [ ] Implementare registrazione e login.
+-   [ ] Scegliere il meccanismo di autenticazione (ad esempio JWT con
+    scadenza e refresh, se necessario).
+    hashing  password ? 
+-   [ ] Proteggere gli endpoint che richiedono un utente autenticato.
+-   [ ] Introdurre `get_current_user`.
+-   [ ] Ricavare `user_id` dall'utente autenticato invece di accettarlo
+    dal client.
+-   [ ] Rimuovere `user_id` dai body/query/path dove non deve essere
+    scelto dal client.
+-   [ ] Verificare che un utente possa modificare o leggere soltanto le
+    proprie risorse private.
+-   [ ] Aggiungere test per autenticazione, permessi e accessi non
+    autorizzati.
+-   [ ] Rivedere hashing delle password, segreti e configurazione delle
+    credenziali.
+    ownership di rating e watchlist
 
--   [ ] Completare le modifiche al model `WatchlistItem` e agli schemi
-    Pydantic.
--   [ ] Validare `status` con un insieme chiuso di valori
-    (`want_to_watch`, `watching`, `completed`, `dropped`).
--   [ ] Validare `priority` nell'intervallo `0..3`, con default `0`.
--   [ ] Verificare il vincolo univoco `(user_id, media_id)` e il
-    `CheckConstraint` sullo status.
--   [ ] Generare e controllare la migration Alembic.
--   [ ] Applicare la migration e testare gli endpoint Watchlist.
--  (futuro) [ ] Verificare come caricare `media` nelle risposte (`selectinload`
-    / eager loading), se necessario.
+La dividerei in piccoli passaggi:
+1. Capire il flusso di autenticazione e le differenze tra autenticazione e autorizzazione.
+2. Implementare registrazione e hashing delle password.
+3. Implementare login e generazione JWT.
+4. Implementare get_current_user come dependency FastAPI.
+5. Proteggere un endpoint di prova.
+6. Integrare l'autenticazione con Rating e Watchlist.
+7. Verificare che un utente non possa accedere ai dati privati di un altro.
 
-### Rating
 
--   [x] Aggiungere `GET /ratings/{rating_id}`.
--   [ ] Testare il recupero per ID e il comportamento quando il rating
-    non esiste.
--   [ ] Verificare che il rating sia validato nell'intervallo `0..10`.
--   [ ] Verificare che un secondo rating dello stesso utente per lo
-    stesso media aggiorni quello esistente.
+## 2. Frontend React
 
-### Review / Annotation
-(futuro)
--   [ ] Decidere il nome definitivo: `Review` oppure `Annotation`.
--   [ ] Definire i campi del modello e le regole di dominio (testo,
-    titolo opzionale, spoiler, timestamp, ecc.).
--   [ ] Definire le regole di unicità: una review per coppia
-    utente/media oppure più review nel tempo.
--   [ ] Implementare model e migration.
--   [ ] Implementare schemi Pydantic.
--   [ ] Implementare service ed endpoint.
--   [ ] Aggiungere test.
-
-## 2. Completamento e qualità del backend
+-   [ ] Inizializzare l'app React e configurare la comunicazione con il
+    backend.
+-   [ ] Implementare registrazione e login.
+-   [ ] Creare la ricerca media tramite provider esterno.
+-   [ ] Mostrare i risultati di ricerca e permettere di selezionarne
+    uno.
+-   [ ] Collegare la selezione alla POST di importazione nel catalogo
+    locale.
+-   [ ] Creare la pagina catalogo e il dettaglio di un media.
+-   [ ] Implementare rating, watchlist .
+-   [ ] Creare la pagina profilo e le viste personali (watchlist, rating
+    e ).
+-   [ ] Gestire loading, errori, stati vuoti e validazione dei form.
+-   [ ] Aggiungere test frontend essenziali.
+login localStorage, SessionStorage o Cookeie HTTPOnly ??
+## 3. Completamento e qualità del backend
 
 -   [ ] Aggiungere `GET /watchlist/{item_id}` visibile solo da utente per i suoi.
 -   [ ] Rivedere i codici HTTP e la gestione degli errori: evitare
@@ -55,43 +68,35 @@
 -   [ ] Eseguire le migration su un database pulito e verificare
     upgrade/downgrade.
 -   [ ] Aggiornare README e istruzioni per avvio, configurazione e test.
+Completamento e qualità del backend
+- Test completi
+- Error handling
+- Migration
+- Paginazione
+- Documentazione
 
-## 3. Autenticazione e autorizzazione
+### 4. Review / Annotation
 
--   [ ] Implementare registrazione e login.
--   [ ] Scegliere il meccanismo di autenticazione (ad esempio JWT con
-    scadenza e refresh, se necessario).
--   [ ] Proteggere gli endpoint che richiedono un utente autenticato.
--   [ ] Introdurre `get_current_user`.
--   [ ] Ricavare `user_id` dall'utente autenticato invece di accettarlo
-    dal client.
--   [ ] Rimuovere `user_id` dai body/query/path dove non deve essere
-    scelto dal client.
--   [ ] Verificare che un utente possa modificare o leggere soltanto le
-    proprie risorse private.
--   [ ] Aggiungere test per autenticazione, permessi e accessi non
-    autorizzati.
--   [ ] Rivedere hashing delle password, segreti e configurazione delle
-    credenziali.
+-   [ ] Decidere il nome definitivo: `Review` oppure `Annotation`.
+-   [ ] Definire i campi del modello e le regole di dominio (testo,
+    titolo opzionale, spoiler, timestamp, ecc.).
+-   [ ] Definire le regole di unicità: una review per coppia
+    utente/media oppure più review nel tempo.
+-   [ ] Implementare model e migration.
+-   [ ] Implementare schemi Pydantic.
+-   [ ] Implementare service ed endpoint.
+-   [ ] Aggiungere test.
 
-## 4. Frontend React
 
--   [ ] Inizializzare l'app React e configurare la comunicazione con il
-    backend.
--   [ ] Implementare registrazione e login.
--   [ ] Creare la ricerca media tramite provider esterno.
--   [ ] Mostrare i risultati di ricerca e permettere di selezionarne
-    uno.
--   [ ] Collegare la selezione alla POST di importazione nel catalogo
-    locale.
--   [ ] Creare la pagina catalogo e il dettaglio di un media.
--   [ ] Implementare rating, watchlist e review.
--   [ ] Creare la pagina profilo e le viste personali (watchlist, rating
-    e review).
--   [ ] Gestire loading, errori, stati vuoti e validazione dei form.
--   [ ] Aggiungere test frontend essenziali.
+## 5. Deploy 
+Deployment e infrastruttura
+- Pubblicazione online
+- Reverse proxy e HTTPS
+- Backup
+- Monitoraggio
+- Eventuale Kubernetes nel laboratorio Proxmox
 
-## 5. Infrastruttura e funzionalità successive
+## 6. Funzionalità successive
 
 -   [ ] Valutare dove Redis porterebbe un beneficio concreto prima di
     introdurlo.
@@ -112,18 +117,11 @@
 -   [ ] Rivedere sicurezza, CORS, gestione dei segreti e configurazioni
     di produzione.
 
-## 6. Ordine di lavoro suggerito
 
-1.  [ ] Finire e testare Watchlist.
-2.  [ ] Aggiungere `get by id` a Rating e Watchlist.
-3.  [ ] Implementare Review / Annotation.
-4.  [ ] Completare e testare tutto il backend.
-5.  [ ] Implementare autenticazione e autorizzazione; poi rimuovere gli
-    `user_id` forniti dal client dove appropriato.
-6.  [ ] Sviluppare il frontend React.
-7.  [ ] Introdurre Redis e osservabilità solo quando c'è un caso d'uso
-    chiaro.
-8.  [ ] Preparare deployment, backup e controlli di produzione.
+
 
 
 per deploy: rendered per static frontend + vps per db e backend containerizzati (piu valuto google cloud run o oracle cloud always free e Railway, Render e Fly.io)
+
+valutare constraint tipo 'watched o dropped' per review
+?? recensione assieme a rating ??

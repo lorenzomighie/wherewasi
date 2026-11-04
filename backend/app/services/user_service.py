@@ -20,10 +20,6 @@ class UserService:
         if existing_user: # TODO aggiungere un eccezione custom es 409 conflict
             raise ValueError("Username or email already exists")
         
-        # Trasformiamo la password in un hash prima di salvarla 
-        print("PASSWORD:", repr(user_data.password))
-        print("LENGTH:", len(user_data.password))
-        print("BYTES:", len(user_data.password.encode("utf-8")))
         hashed_password = hash_password(user_data.password)
 
         # creare il nuovo utente nel DB
