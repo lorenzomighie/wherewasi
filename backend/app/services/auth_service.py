@@ -10,7 +10,7 @@ class AuthService:
     async def authenticate(db: AsyncSession, login_request: LoginRequest) -> LoginResponse:
         # check se dati di login corrispondono a un utente esistente
         query = select(User).where(
-            (User.username == login_request.email)
+            (User.email == login_request.email)
         )
         result = await db.execute(query)
         user = result.scalar_one_or_none()

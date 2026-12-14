@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.base import get_db
 from app.schemas.schemas import LoginRequest, LoginResponse
 from typing import List
-from app.services.user_service import AuthService
+from app.services.auth_service import AuthService 
 
 router = APIRouter()
 
@@ -20,13 +20,22 @@ async def login(
             detail="Invalid credentials"
         )
 
+# user di test:
+# {
+#   "username": "testino",
+#   "email": "testino@google.com",
+#   "full_name": "Testino Marzio",
+#   "password": "creazy"
+# }
 
-# login utente e rilascio token
-# @router.post("/logout", response_model=UserResponse)
-# async def get_current_user():
-#     """Get current authenticated user"""
-#     # TODO: Implement authentication and get current user
-#     pass
+
+# {
+#   "username": "lorenzo",
+#   "email": "lorenso@google.com",
+#   "full_name": "Lorenzo Minchia",
+#   "password": "admin"
+# }
+
 
 
 # TODO: integrazione OIDC

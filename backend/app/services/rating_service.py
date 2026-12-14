@@ -32,7 +32,7 @@ class RatingService:
         return new_rating
 
     @staticmethod
-    async def get_ratings_by_user(db: AsyncSession, user_id: int) -> list[UserRating]:
+    async def get_user_ratings(db: AsyncSession, user_id: int) -> list[UserRating]:
         # Semplice query per recuperare i voti di un utente
         query = select(UserRating).where(UserRating.user_id == user_id)
         result = await db.execute(query)
@@ -40,11 +40,16 @@ class RatingService:
 
 
     @staticmethod
-    async def get_rating_by_id(db: AsyncSession, rating_id: int) -> UserRating:
-        query = select(UserRating).where(
-            (UserRating.id == rating_id) 
+    async def get_rating(
+        db: AsyncSession,
+        rating_id: int,
+        user_id: int
+    ):
+        result = await db.execute(
+            select(UserRating).where(
+                UserRating.id == rating_id,
+                UserRating.user_id == user_id
+            )
         )
-        result = await db.execute(query)
-        rating = result.scalar_one_or_none()
 
-        return rating
+        return result.scalar_one_or_none()

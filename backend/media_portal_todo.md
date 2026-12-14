@@ -1,7 +1,7 @@
 # Media Portal --- TODO
 
 ## 1. Autenticazione e autorizzazione-
-TODO: migro db con alembic, vado avanti con jwt, testo login
+TODO: migro db con alembic, vado avanti con jwt, testo login, verifica jwt e get_current_user
 Partiamo con jwt token e poi affianchiamo OIDC ?
 
 - SHARED STORE OPPURE STICKY SESSION ??? come si fa la prima ?
@@ -125,3 +125,32 @@ per deploy: rendered per static frontend + vps per db e backend containerizzati 
 
 valutare constraint tipo 'watched o dropped' per review
 ?? recensione assieme a rating ??
+
+
+
+
+
+
+
+
+
+
+
+1. Implementare get_current_user
+   
+   È il passaggio più importante adesso: il backend deve saper riconoscere l'utente che presenta un JWT valido.
+2. Implementare GET /users/me
+   
+   Restituisce il profilo dell'utente autenticato, senza accettare un ID dal frontend.
+3. Proteggere rating e watchlist
+   
+   Eliminiamo la necessità di passare user_id nel payload: sarà il backend a ricavarlo dall'utente autenticato.
+4. Gestire gli errori di registrazione
+   
+   Email e username duplicati, password non valida e risposte HTTP appropriate.
+5. Integrare React
+   
+   Login, gestione del token e richieste agli endpoint protetti.
+6. Email verification e login esterni
+   
+   Li aggiungiamo quando avremo consolidato il flusso principale.

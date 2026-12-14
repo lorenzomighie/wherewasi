@@ -3,20 +3,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.base import get_db
 from app.schemas.schemas import RatingCreate, RatingResponse
 from app.services.rating_service import RatingService
+from app.api.core.dependencies import get_current_user
+from app.models.models import User
 
 router = APIRouter()
 
 @router.post("/", response_model=RatingResponse) # NB FastApi automaticamente converte il modello SQLAlchemy in schema Pydantic ovvero l'oggetto db UserRating e lo trasforma in RatingResponse (per il frontend)
 async def create_rating(
     rating: RatingCreate,
-    # current_user: User = Depends(get_current_user), # va preso dalla sessione dell'utente corrente
-    user_id: int,
+    current_user: User = Depends(get_current_user), # va preso dalla sessione dell'utente corrente
     db: AsyncSession = Depends(get_db)
 ):
     """Create or update user rating"""
     # L'endpoint delega tutta l'intelligenza al servizio
     try:
-        new_rating = await RatingService.create_or_update_rating(db, rating, user_id)
+        new_rating = await RatingService.create_or_update_rating(db, rating, current_user.id)
         # FastAPI vede 'response_model=RatingResponse' e converte l'oggetto DB in JSON
         return new_rating
     except Exception as e:
@@ -29,10 +30,19 @@ async def create_rating(
 @router.get("/user/{user_id}", response_model=list[RatingResponse])
 async def get_user_ratings(
     user_id: int,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
     """Get all ratings by user"""
-    ratings = await RatingService.get_ratings_by_user(db, user_id)
+    # TODO: verificare se current_user
+    # può visualizzare la watchlist di user_id
+    # protezione temporanea (dopo si puo aggiungere amicizia tra  user)
+    if current_user.id != user_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Not authorized"
+        )
+    ratings = await RatingService.get_user_ratings(db, user_id)
     
     # Un po' di logica legata solo al web: se non trovo nulla, posso decidere di dare un 404
     if not ratings:
@@ -43,14 +53,25 @@ async def get_user_ratings(
         
     return ratings
 
+@router.get("/me")
+async def get_my_ratings(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    return await RatingService.get_user_ratings(
+        db,
+        current_user.id
+    )
+
 
 @router.get("/user/{rating_id}", response_model=RatingResponse)
 async def get_rating_by_id(
     rating_id: int,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
     """Get a specific rating by ID"""
-    rating = await RatingService.get_rating_by_id(db, rating_id)
+    rating = await RatingService.get_rating(db, rating_id, current_user.id)
     
     # Un po' di logica legata solo al web: se non trovo nulla, posso decidere di dare un 404
     if rating is None:

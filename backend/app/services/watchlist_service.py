@@ -66,7 +66,7 @@ class WatchlistService:
         return result.scalar_one()
 
     @staticmethod
-    async def get_watchlist_by_user(db: AsyncSession, user_id: int) -> list[WatchlistItem]:
+    async def get_user_watchlist(db: AsyncSession, user_id: int) -> list[WatchlistItem]:
         # Semplice query per recuperare i voti di un utente
         query = select(WatchlistItem).options(selectinload(WatchlistItem.media)).where(WatchlistItem.user_id == user_id)
         result = await db.execute(query)
