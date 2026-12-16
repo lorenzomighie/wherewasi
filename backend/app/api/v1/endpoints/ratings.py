@@ -3,10 +3,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.base import get_db
 from app.schemas.schemas import RatingCreate, RatingResponse
 from app.services.rating_service import RatingService
-from app.api.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user
 from app.models.models import User
 
 router = APIRouter()
+
 
 @router.post("/", response_model=RatingResponse) # NB FastApi automaticamente converte il modello SQLAlchemy in schema Pydantic ovvero l'oggetto db UserRating e lo trasforma in RatingResponse (per il frontend)
 async def create_rating(
@@ -27,6 +28,32 @@ async def create_rating(
             detail=f"Impossibile salvare la recensione: {str(e)}"
         )
 
+
+@router.get("/me")
+async def get_my_ratings(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    return await RatingService.get_user_ratings(
+        db,
+        current_user.id
+    )
+
+
+@router.get("/all", response_model=list[RatingResponse])
+async def get_all_ratings(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    if current_user.id != 3:
+        raise HTTPException(
+            status_code=403,
+            detail="Not authorized"
+        )
+
+    return await RatingService.get_all_ratings(db)
+
+
 @router.get("/user/{user_id}", response_model=list[RatingResponse])
 async def get_user_ratings(
     user_id: int,
@@ -37,7 +64,7 @@ async def get_user_ratings(
     # TODO: verificare se current_user
     # può visualizzare la watchlist di user_id
     # protezione temporanea (dopo si puo aggiungere amicizia tra  user)
-    if current_user.id != user_id:
+    if current_user.id != user_id or current_user.id != 3:
         raise HTTPException(
             status_code=403,
             detail="Not authorized"
@@ -53,18 +80,8 @@ async def get_user_ratings(
         
     return ratings
 
-@router.get("/me")
-async def get_my_ratings(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    return await RatingService.get_user_ratings(
-        db,
-        current_user.id
-    )
 
-
-@router.get("/user/{rating_id}", response_model=RatingResponse)
+@router.get("/{rating_id}", response_model=RatingResponse)
 async def get_rating_by_id(
     rating_id: int,
     current_user: User = Depends(get_current_user),

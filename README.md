@@ -1,159 +1,146 @@
 # My Media Portal
 
-Un portale web per annotare e gestire i tuoi film e serie TV preferiti, utilizzando i dati di The Movie Database (TMDB).
+Un progetto personale per catalogare e tenere traccia di film, serie TV e altri contenuti multimediali.
 
-## Tecnologie Utilizzate
+L'obiettivo è realizzare un portale web in cui gli utenti possano cercare contenuti tramite provider esterni, importarli nel catalogo personale, assegnare valutazioni e gestire una watchlist.
 
-- **Backend**: Python FastAPI
-- **Frontend**: React + TypeScript + Material-UI
-- **Database**: PostgreSQL
-- **Cache**: Redis (per utilizzo futuro)
-- **Containerizzazione**: Podman/Docker
+**Stato del progetto: in sviluppo.** Il backend è già operativo nelle sue funzionalità principali; il frontend React e alcune funzionalità aggiuntive sono ancora da realizzare.
 
-## Struttura del Progetto
+## Tecnologie
 
-```
-my-media-portal/
-├── backend/              # API FastAPI
-│   ├── app/             # Codice applicazione
-│   ├── requirements.txt # Dipendenze Python
-│   └── Containerfile   # Container per backend
-├── frontend/            # App React
-│   ├── src/            # Codice applicazione
-│   ├── package.json    # Dipendenze Node.js
-│   └── Containerfile   # Container per frontend
-├── infra/              # Infrastruttura
-│   ├── docker-compose.yml
-│   └── init-db/        # Script SQL iniziali
-├── .env                # Variabili d'ambiente
-└── README.md
-```
+- **Backend:** Python, FastAPI
+- **Database:** PostgreSQL
+- **ORM:** SQLAlchemy (async)
+- **Migrazioni:** Alembic
+- **Autenticazione:** JWT
+- **Provider esterno:** The Movie Database (TMDB)
+- **Containerizzazione:** Podman / Podman Compose
+
+React è previsto per lo sviluppo del frontend. Redis e altri strumenti infrastrutturali potranno essere introdotti in futuro.
+
+## Funzionalità
+
+### Backend implementato
+
+- Gestione degli utenti.
+- Ricerca di film e serie TV tramite TMDB.
+- Importazione dei contenuti nel catalogo locale.
+- Gestione dei rating degli utenti.
+- Gestione delle watchlist.
+- Registrazione e login.
+- Autenticazione tramite JWT.
+- Protezione degli endpoint e controllo dell'ownership delle risorse.
+
+### In sviluppo / pianificato
+
+- Consolidamento di autenticazione e autorizzazione.
+- Gestione dei ruoli utente e amministratore.
+- Frontend React.
+- Recensioni e annotazioni.
+- Test automatici e miglioramento della gestione degli errori.
+- Deployment online.
+
 
 ## Prerequisiti
 
-1. **Podman** (o Docker) installato
-2. **Podman Compose** (o Docker Compose) installato
-3. **Account TMDB**: Crea un account su [TMDB](https://www.themoviedb.org/) e ottieni una API key
+- Podman
+- Podman Compose
+- Un account TMDB per ottenere le credenziali API
 
-## Configurazione Iniziale
+## Configurazione
 
-1. **Clona/Scarica il progetto**
-2. **Configura le variabili d'ambiente**:
-   ```bash
-   cp .env.example .env
-   ```
-   Modifica il file `.env` inserendo:
-   - La tua TMDB API key
-   - Una password sicura per PostgreSQL
-   - Una chiave segreta per JWT
-
-3. **Ottieni la TMDB API Key**:
-   - Vai su https://www.themoviedb.org/settings/api
-   - Registrati se non hai un account
-   - Richiedi una API key
-   - Inseriscila nel file `.env`
-
-## Avvio del Progetto
-
-### Con Podman Compose
+Clona il repository e crea il file `.env` partendo dal template, se disponibile:
 
 ```bash
-cd infra
-podman-compose up --build
+cp .env.example .env
 ```
 
-### Con Docker Compose
+Configura le variabili d'ambiente richieste dal progetto. In particolare:
+
+```env
+POSTGRES_USER=myuser
+POSTGRES_PASSWORD=your_password
+POSTGRES_DB=mediadb
+
+TMDB_API_KEY=your_tmdb_api_key
+
+SECRET_KEY=your_secret_key
+```
+
+
+## Avvio in ambiente locale
+
+Dalla directory `infra`:
 
 ```bash
-cd infra  
-docker-compose up --build
+podman compose up --build -d
 ```
 
-## Accesso ai Servizi
 
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8000
-- **API Docs**: http://localhost:8000/docs
-- **Database**: localhost:5432
+Gli indirizzi dei servizi, se configurati con le porte locali predefinite, sono:
 
-## Funzionalità Principali
+- **Backend API:** http://localhost:8000
+- **Documentazione Swagger:** http://localhost:8000/docs
+- **PostgreSQL:** localhost:5432
 
-### ✅ Implementate
-- Struttura completa del progetto
-- Database PostgreSQL con schema completo
-- API FastAPI con endpoint per TMDB
-- Frontend React con routing e UI
-- Containerizzazione con Podman/Docker
-- Docker Compose per orchestrazione
+## Database e migrazioni Alembic
 
-### 🚧 Da Implementare
-- Autenticazione utenti (JWT)
-- CRUD completo per ratings e annotations
-- Integrazione completa con TMDB
-- Sistema di caching con Redis
-- Upload immagini utente
-- Notifiche real-time
-- Sistema di raccomandazioni
+Il database è gestito tramite Alembic. Le modifiche ai modelli SQLAlchemy non aggiornano automaticamente lo schema PostgreSQL: è necessario generare e applicare una migration.
 
-## Database Schema
+I comandi seguenti vanno eseguiti dalla directory `infra`, utilizzando il servizio `alembic` definito nel Compose.
 
-Il database include le seguenti tabelle principali:
+### 1. Controllare la versione corrente
 
-- **users**: Gestione utenti
-- **media**: Film e serie TV da TMDB
-- **user_ratings**: Valutazioni degli utenti
-- **user_annotations**: Note e recensioni
-- **watchlists**: Liste di film/serie da guardare
-
-## Sviluppo
-
-### Backend (FastAPI)
 ```bash
-cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+podman compose run --rm alembic alembic current
 ```
 
-### Frontend (React)
+Mostra la revisione attualmente applicata al database.
+
+### 2. Generare una nuova migration
+
+Dopo aver modificato o aggiunto un modello SQLAlchemy:
+
 ```bash
-cd frontend
-npm install
-npm start
+podman compose run --rm alembic alembic revision --autogenerate -m "descrizione modifica"
 ```
 
-### Database
-Il database viene inizializzato automaticamente con:
-- Schema delle tabelle
-- Trigger per updated_at
-- Dati di esempio per testing
+Alembic confronta i metadata dei modelli con lo schema del database e genera una migration nella directory `backend/alembic/versions/`.
 
-## Configurazione Produzione
+### 3. Applicare le migration
 
-Per la produzione, assicurati di:
+```bash
+podman compose run --rm alembic alembic upgrade head
+```
 
-1. **Cambiare le password** nel file `.env`
-2. **Utilizzare HTTPS** per tutti i servizi
-3. **Configurare backup** del database
-4. **Limitare l'accesso** alle porte dei servizi
-5. **Monitorare** i log e le performance
+Applica tutte le migration mancanti fino all'ultima revisione.
 
-## Troubleshooting
+## API
 
-### Errori comuni:
+L'API è organizzata sotto il prefisso `/api/v1`.
 
-1. **TMDB API non funziona**: Verifica che la API key sia corretta nel file `.env`
-2. **Database connection error**: Assicurati che PostgreSQL sia avviato
-3. **CORS errors**: Verifica le impostazioni CORS nel backend
-4. **Port già in uso**: Cambia le porte nel docker-compose.yml
+La documentazione interattiva degli endpoint è disponibile tramite Swagger:
 
-## Contributi
+http://localhost:8000/docs
 
-1. Fork del progetto
-2. Crea un branch per le tue modifiche
-3. Commit delle modifiche
-4. Push al branch
-5. Apri una Pull Request
+Gli endpoint protetti richiedono un JWT nell'header HTTP:
+
+```http
+Authorization: Bearer <access_token>
+```
+
+## Note sullo sviluppo
+
+Il progetto è in evoluzione e alcune scelte architetturali potranno cambiare durante lo sviluppo.
+
+Le priorità attuali sono:
+
+1. Consolidare autenticazione e autorizzazione.
+2. Completare e verificare gli endpoint del backend.
+3. Sviluppare il frontend React.
+4. Aggiungere recensioni e annotazioni.
+5. Migliorare test, documentazione e gestione degli errori.
 
 ## Licenza
 
-Questo progetto è per uso personale e educativo.
+Progetto personale a scopo educativo e di sperimentazione.

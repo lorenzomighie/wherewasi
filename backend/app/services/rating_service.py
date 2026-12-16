@@ -53,3 +53,11 @@ class RatingService:
         )
 
         return result.scalar_one_or_none()
+
+
+    @staticmethod
+    async def get_all_ratings(db: AsyncSession):
+        result = await db.execute(
+            select(UserRating)
+        )
+        return result.scalars().all()

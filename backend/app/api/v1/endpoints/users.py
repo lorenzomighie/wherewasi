@@ -10,6 +10,19 @@ from app.models.models import User
 
 router = APIRouter()
 
+@router.get("/", response_model=List[UserResponse])
+async def get_users(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get all users"""
+    if current_user.id != 3:  # user 3 is admin
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized"
+        )
+    return await UserService.get_users(db)
+
 
 # registrazione utente
 @router.post("/", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
@@ -31,9 +44,16 @@ async def get_me(
 @router.get("/{user_id}", response_model=UserResponse)
 async def get_user_by_id(
     user_id: int,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
     """Get user by ID"""
+    if current_user.id != user_id or current_user.id != 3:  # user 3 is admin   
+        raise HTTPException(
+            status_code=403,
+            detail="Not authorized"
+        )
+
     user = await UserService.get_user_by_id(db, user_id)
 
     if user is None:
@@ -41,9 +61,3 @@ async def get_user_by_id(
     
     return user
 
-@router.get("/", response_model=List[UserResponse])
-async def get_users(
-    db: AsyncSession = Depends(get_db)
-):
-    """Get all users"""
-    return await UserService.get_users(db)

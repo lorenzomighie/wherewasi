@@ -71,3 +71,12 @@ class WatchlistService:
         query = select(WatchlistItem).options(selectinload(WatchlistItem.media)).where(WatchlistItem.user_id == user_id)
         result = await db.execute(query)
         return result.scalars().all()
+
+
+    @staticmethod
+    async def get_all_items(db: AsyncSession):
+        result = await db.execute(
+            select(WatchlistItem)
+            .options(selectinload(WatchlistItem.media))
+        )
+        return result.scalars().all()

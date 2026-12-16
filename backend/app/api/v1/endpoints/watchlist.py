@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.base import get_db
 from app.schemas.schemas import WatchlistCreate, WatchlistResponse
 from app.services.watchlist_service import WatchlistService
-from app.api.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user
 from app.models.models import User
 
 router = APIRouter()
@@ -24,6 +24,32 @@ async def add_to_watchlist(
             detail=f"Impossibile salvare l'elemento nella watchlist: {str(e)}"
         )
 
+
+@router.get("/me")
+async def get_my_watchlist(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    return await WatchlistService.get_user_watchlist(
+        db,
+        current_user.id
+    )
+
+
+@router.get("/all", response_model=list[WatchlistResponse])
+async def get_all_items(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    if current_user.id != 3:
+        raise HTTPException(
+            status_code=403,
+            detail="Not authorized"
+        )
+
+    return await WatchlistService.get_all_items(db)
+
+
 @router.get("/user/{user_id}", response_model=list[WatchlistResponse])
 async def get_user_watchlist(
     user_id: int,
@@ -34,7 +60,7 @@ async def get_user_watchlist(
      # TODO: verificare se current_user
     # può visualizzare la watchlist di user_id
     # protezione temporanea (dopo si puo aggiungere amicizia tra  user)
-    if current_user.id != user_id:
+    if current_user.id != user_id or current_user.id != 3:
         raise HTTPException(
             status_code=403,
             detail="Not authorized"
@@ -49,14 +75,3 @@ async def get_user_watchlist(
         )
         
     return watchlist
-
-
-@router.get("/me")
-async def get_my_watchlist(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    return await WatchlistService.get_user_watchlist(
-        db,
-        current_user.id
-    )
