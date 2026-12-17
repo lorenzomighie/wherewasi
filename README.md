@@ -115,6 +115,16 @@ podman compose run --rm alembic alembic upgrade head
 
 Applica tutte le migration mancanti fino all'ultima revisione.
 
+### 3. User
+
+impostare uno user come admin
+
+podman exec -it media-portal-db psql -U myuser -d mediadb
+
+UPDATE users
+SET role = 'admin'
+WHERE id = 3;
+
 ## API
 
 L'API è organizzata sotto il prefisso `/api/v1`.

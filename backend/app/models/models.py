@@ -14,6 +14,9 @@ class User(Base):
     hashed_password = Column(String(255), nullable=True) # nullable=True to support OIDC users without local password
     full_name = Column(String(100))
     is_active = Column(Boolean, default=True)
+    role = Column(String(20), nullable=False, default="user", server_default="user")
+
+
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

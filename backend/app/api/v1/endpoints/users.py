@@ -4,7 +4,7 @@ from app.db.base import get_db
 from app.schemas.schemas import UserCreate, UserResponse, UserBase
 from typing import List
 from app.services.user_service import UserService
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user, get_admin_user
 from app.models.models import User
 
 
@@ -12,15 +12,10 @@ router = APIRouter()
 
 @router.get("/", response_model=List[UserResponse])
 async def get_users(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_admin_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """Get all users"""
-    if current_user.id != 3:  # user 3 is admin
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not authorized"
-        )
+
     return await UserService.get_users(db)
 
 

@@ -43,14 +43,20 @@ class RatingService:
     async def get_rating(
         db: AsyncSession,
         rating_id: int,
-        user_id: int
+        user_id: int,
+        is_admin: bool = False
     ):
-        result = await db.execute(
-            select(UserRating).where(
-                UserRating.id == rating_id,
+        
+        query = select(UserRating).where(
+            UserRating.id == rating_id
+        )
+
+        if not is_admin:
+            query = query.where(
                 UserRating.user_id == user_id
             )
-        )
+
+        result = await db.execute(query)
 
         return result.scalar_one_or_none()
 
@@ -61,3 +67,30 @@ class RatingService:
             select(UserRating)
         )
         return result.scalars().all()
+
+    @staticmethod
+    async def delete_rating(
+        db: AsyncSession,
+        rating_id: int,
+        user_id: int,
+        is_admin: bool = False
+    ) -> bool:
+        query = select(UserRating).where(
+            UserRating.id == rating_id
+        )
+
+        if not is_admin:
+            query = query.where(
+                UserRating.user_id == user_id
+            )
+
+        result = await db.execute(query)
+        rating = result.scalar_one_or_none()
+
+        if rating is None:
+            return False
+
+        await db.delete(rating)
+        await db.commit()
+
+        return True

@@ -80,3 +80,31 @@ class WatchlistService:
             .options(selectinload(WatchlistItem.media))
         )
         return result.scalars().all()
+
+
+    @staticmethod
+    async def delete_item(
+        db: AsyncSession,
+        item_id: int,
+        user_id: int,
+        is_admin: bool = False
+    ) -> bool:
+        query = select(WatchlistItem).where(
+            WatchlistItem.id == item_id
+        )
+
+        if not is_admin:
+            query = query.where(
+                WatchlistItem.user_id == user_id
+            )
+
+        result = await db.execute(query)
+        item = result.scalar_one_or_none()
+
+        if item is None:
+            return False
+
+        await db.delete(item)
+        await db.commit()
+
+        return True
