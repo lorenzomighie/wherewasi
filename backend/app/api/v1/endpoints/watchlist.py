@@ -73,23 +73,45 @@ async def get_user_watchlist(
     return watchlist
 
 
-    @router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
-    async def delete_watchlist_item(
-        item_id: int,
-        current_user: User = Depends(get_current_user),
-        db: AsyncSession = Depends(get_db)
-    ):
-        deleted = await WatchlistService.delete_item(
-            db,
-            item_id,
-            current_user.id,
-            current_user.role == "admin"
+@router.get("/{item_id}", response_model=WatchlistResponse)
+async def get_watchlist_item(
+    item_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    item = await WatchlistService.get_item(
+        db,
+        item_id,
+        current_user.id,
+        current_user.role == "admin"
+    )
+
+    if item is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Elemento della watchlist non trovato"
         )
 
-        if not deleted:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Elemento della watchlist non trovato"
-            )
+    return item
 
-        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+@router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_watchlist_item(
+    item_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    deleted = await WatchlistService.delete_item(
+        db,
+        item_id,
+        current_user.id,
+        current_user.role == "admin"
+    )
+
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Elemento della watchlist non trovato"
+        )
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

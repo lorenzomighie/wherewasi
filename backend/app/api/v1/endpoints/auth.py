@@ -20,22 +20,5 @@ async def login(
             detail="Invalid credentials"
         )
 
-# user di test:
-# {
-#   "username": "testino",
-#   "email": "testino@google.com",
-#   "full_name": "Testino Marzio",
-#   "password": "creazy"
-# }
-
-
-# {
-#   "username": "lorenzo",
-#   "email": "lorenso@google.com",
-#   "full_name": "Lorenzo Minchia",
-#   "password": "admin"
-# }
-
-
 
 # TODO: integrazione OIDC

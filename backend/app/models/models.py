@@ -25,6 +25,7 @@ class User(Base):
         back_populates="user"
     )
 
+# per funzionalità futura es. usare provider come google o github
 class UserIdentity(Base):
     __tablename__ = "user_identities"
 

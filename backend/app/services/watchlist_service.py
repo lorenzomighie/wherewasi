@@ -108,3 +108,23 @@ class WatchlistService:
         await db.commit()
 
         return True
+
+
+    @staticmethod
+    async def get_item(
+        db: AsyncSession,
+        item_id: int,
+        user_id: int,
+        is_admin: bool = False
+    ):
+        query = (
+            select(WatchlistItem)
+            .options(selectinload(WatchlistItem.media))
+            .where(WatchlistItem.id == item_id)
+        )
+
+        if not is_admin:
+            query = query.where(WatchlistItem.user_id == user_id)
+
+        result = await db.execute(query)
+        return result.scalar_one_or_none()

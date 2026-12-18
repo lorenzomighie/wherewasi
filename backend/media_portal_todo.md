@@ -16,10 +16,10 @@ La base è già presente: hashing password, login, JWT, get_current_user, GET /u
 - [x] Ricavare user_id da current_user invece di fidarsi del client per rating e watchlist.
 - [x] Limitare la lettura delle risorse personali al proprietario.
 - [x] Aggiungere endpoint amministrativi per ottenere tutti i rating e tutte le watchlist.
-- [ ] Sostituire il controllo temporaneo current_user.id == 3 con un vero campo role nel modello User.
-- [ ] Creare una dependency get_admin_user.
-- [ ] Verificare che ogni operazione di modifica/eliminazione rispetti l'ownership.
-- [ ] Decidere le regole di visibilità dei profili e delle risorse degli altri utenti.
+- [x] Sostituire il controllo temporaneo current_user.id == 3 con un vero campo role nel modello User.
+- [x] Creare una dependency get_admin_user.
+- [x] Verificare che ogni operazione di modifica/eliminazione rispetti l'ownership.
+- [x] Decidere le regole di visibilità dei profili e delle risorse degli altri utenti.
 1.3 Evoluzione autenticazione
 - [ ] Valutare access token e refresh token.
 - [ ] Valutare logout e revoca dei token, se necessario.
